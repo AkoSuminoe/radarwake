@@ -13,6 +13,13 @@ class Settings(BaseSettings):
     # Kabul edilen Host header'lari (DNS rebinding'e karsi). Virgulle ayrilmis.
     allowed_hosts: str = "*"
 
+    # --- Reverse proxy ---
+    # X-Forwarded-For/-Proto are trusted only from these peers (comma-separated
+    # IPs or CIDRs, e.g. the docker network gateway the proxy connects through).
+    # Empty (default): no proxy, the socket peer is the client and forwarded
+    # headers are ignored.
+    forwarded_allow_ips: str = ""
+
     # --- Portlar ---
     # api_port: dashboard + API (telefon/tarayici)
     # ingest_port: ESP32 + pc-agent

@@ -33,8 +33,9 @@ class RateLimiter:
 
 
 def client_key(request: Request) -> str:
-    # Servis dogrudan LAN'a acik (proxy yok): istemci IP'si dogrudan socket'ten gelir,
-    # X-Forwarded-For gibi header'lara guvenilmez (sahtelenebilir).
+    # request.client is the socket peer, or, when the peer is listed in
+    # FORWARDED_ALLOW_IPS, the client from X-Forwarded-For (ProxyHeadersMiddleware).
+    # Headers from any other peer are ignored, so they cannot be spoofed.
     return request.client.host if request.client else "unknown"
 
 

@@ -264,3 +264,28 @@ def test_history_cleanup_at_id_1000(app, ingest):
     with app.state.sessionmaker() as db:
         assert db.get(PresenceEvent, 998) is None
         assert db.get(PresenceEvent, 1000) is not None
+
+
+# --- reverse proxy ---
+
+def _logins(settings, xff_for):
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+
+    c = TestClient(create_app(settings), base_url="http://testserver:8000")
+    return [
+        c.post("/api/auth/login", json={"username": "admin", "password": "x"}, headers={"X-Forwarded-For": xff_for(i)}).status_code
+        for i in range(6)
+    ]
+
+
+def test_trusted_proxy_rate_limits_per_client(settings):
+    # TestClient's peer is "testclient"; trusting it simulates the proxy
+    settings.forwarded_allow_ips = "testclient"
+    assert 429 not in _logins(settings, lambda i: f"192.168.1.{10 + i}")
+    assert _logins(settings, lambda i: "192.168.1.99")[-1] == 429
+
+
+def test_untrusted_peer_cannot_spoof_forwarded_for(settings):
+    settings.forwarded_allow_ips = "172.21.0.1"
+    assert _logins(settings, lambda i: f"10.0.0.{i}")[-1] == 429
