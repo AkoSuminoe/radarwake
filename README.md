@@ -317,7 +317,9 @@ Each route is only served on its own port; the other port returns 404.
 - **Nothing is exposed to the internet.** Both ports are bound to the server's LAN IP;
   no tunnel or port forwarding. The Tailscale interface is excluded as well.
 - **Host header allow-list** (`ALLOWED_HOSTS`) against DNS rebinding. Rate limiting uses the
-  socket address and ignores forwarding headers.
+  socket address and ignores forwarding headers, unless the request comes from a proxy listed
+  in `FORWARDED_ALLOW_IPS` (for example a TLS-terminating Caddy in front of the dashboard).
+  Headers from any other peer are still ignored, so they can't be spoofed.
 - **A running PC never gets a power-button press.** Wake returns 409 while a heartbeat is
   present or a press is in flight. The ESP32 stores the last executed command id in NVS so
   a resend after a reboot is never executed twice. The pulse is 300 ms, far from a 5 s

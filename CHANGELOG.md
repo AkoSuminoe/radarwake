@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-14
+
+### Added
+
+- **Reverse-proxy support:** new `FORWARDED_ALLOW_IPS` setting (comma-separated IPs or
+  CIDRs). When the backend runs behind a TLS-terminating proxy such as Caddy, the proxy's
+  `X-Forwarded-For` is trusted from those peers only, so rate limiting and logs see the
+  real client instead of the proxy. Empty by default, which keeps the previous behaviour.
+
+### Fixed
+
+- Behind a reverse proxy every client shared one login rate-limit bucket, because all
+  requests appeared to come from the proxy's address.
+
 ## [0.2.1] - 2026-10-15
 
 ### Fixed
@@ -54,6 +68,7 @@ First public release.
   script, one-line agent installer and uninstaller.
 - Prebuilt multi-arch container image on GHCR (amd64, arm64).
 
+[0.3.0]: https://github.com/AkoSuminoe/radarwake/releases/tag/v0.3.0
 [0.2.1]: https://github.com/AkoSuminoe/radarwake/releases/tag/v0.2.1
 [0.2.0]: https://github.com/AkoSuminoe/radarwake/releases/tag/v0.2.0
 [0.1.0]: https://github.com/AkoSuminoe/radarwake/releases/tag/v0.1.0
